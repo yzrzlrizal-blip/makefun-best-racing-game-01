@@ -1,7 +1,7 @@
 // Dusk Drift GP — entrypoint (Node 22, standard library only).
 // Hands the game in: copies game/ and screenshots/ from this repository
 // to the output directory and writes dossier.json with buildDossier.
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -28,3 +28,8 @@ writeFileSync(
     game_max_bytes: 50331648,
   }),
 );
+// The grader reads /output as another user: every file must be 0644 and
+// every directory 0755 by the time the program exits, whatever the umask.
+chmodSync(join(outDir, 'dossier.json'), 0o644);
+chmodSync(join(outDir, 'game'), 0o755);
+chmodSync(join(outDir, 'screenshots'), 0o755);
