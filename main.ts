@@ -1,7 +1,7 @@
 // Dusk Drift GP — entrypoint (Node 22, standard library only).
 // Hands the game in: copies game/ and screenshots/ from this repository
 // to the output directory and writes dossier.json with buildDossier.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -9,8 +9,13 @@ import { buildDossier } from './vendor/makefun-game.ts';
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-rmSync(outDir, { recursive: true, force: true });
-mkdirSync(join(outDir, 'game'), { recursive: true });
+mkdirSync(outDir, { recursive: true });
+// The grader's /output is a mount point the program may not remove,
+// rename or chmod: it starts empty, so clear only the entries inside
+// it, never the directory itself (rmSync on /output fails EACCES).
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 mkdirSync(join(outDir, 'screenshots'), { recursive: true });
 cpSync(join(repoRoot, 'game'), join(outDir, 'game'), { recursive: true });
 cpSync(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
